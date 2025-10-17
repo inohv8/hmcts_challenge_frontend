@@ -1,0 +1,82 @@
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% extends "template.njk" %}
+
+{% set pageTitle = "Change status - " + task.title + " - HMCTS Task Management" %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back to task",
+    href: "/tasks/" + task.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds" id="main-content" tabindex="-1" role="main">
+
+      <h1 class="govuk-heading-xl">Change task status</h1>
+
+      <p class="govuk-body">
+        You are changing the status for: <strong>{{ task.title }}</strong>
+      </p>
+
+      <form method="post" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+        {{ govukRadios({
+          idPrefix: "status",
+          name: "status",
+          fieldset: {
+            legend: {
+              text: "Select new status",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: "Choose the appropriate status for this task"
+          },
+          items: [
+            {
+              value: "PENDING",
+              text: "Pending",
+              hint: {
+                text: "Task has not been started yet"
+              },
+              checked: task.status == "PENDING"
+            },
+            {
+              value: "IN_PROGRESS",
+              text: "In Progress",
+              hint: {
+                text: "Task is currently being worked on"
+              },
+              checked: task.status == "IN_PROGRESS"
+            },
+            {
+              value: "COMPLETED",
+              text: "Completed",
+              hint: {
+                text: "Task has been finished"
+              },
+              checked: task.status == "COMPLETED"
+            }
+          ]
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Update status",
+            attributes: {
+              "aria-label": "Update status for " + task.title
+            }
+          }) }}
+          <a class="govuk-link" href="/tasks/{{ task.id }}">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,634 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4000",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "description": "APIs for managing caseworker tasks",
+      "name": "Task Management"
+    },
+    {
+      "description": "APIs for managing caseworkers",
+      "name": "Caseworker Management"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "welcome",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": ["root-controller"]
+      }
+    },
+    "/api/caseworkers": {
+      "get": {
+        "description": "Retrieves a list of all caseworkers in the system",
+        "operationId": "getAllCaseworkers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseworkerResponse"
+                }
+              }
+            },
+            "description": "Successfully retrieved list of caseworkers"
+          }
+        },
+        "summary": "Get all caseworkers",
+        "tags": ["Caseworker Management"]
+      }
+    },
+    "/api/caseworkers/{id}": {
+      "get": {
+        "description": "Retrieves a specific caseworker by their unique identifier",
+        "operationId": "getCaseworkerById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseworkerResponse"
+                }
+              }
+            },
+            "description": "Successfully retrieved caseworker"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Caseworker not found"
+          }
+        },
+        "summary": "Get caseworker by ID",
+        "tags": ["Caseworker Management"]
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "description": "Retrieves all tasks",
+        "operationId": "getAllTasks",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description": "Tasks retrieved successfully"
+          }
+        },
+        "summary": "Get all tasks",
+        "tags": ["Task Management"]
+      },
+      "post": {
+        "description": "Creates a new task for caseworkers",
+        "operationId": "createTask",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description": "Task created successfully"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid input"
+          }
+        },
+        "summary": "Create a new task",
+        "tags": ["Task Management"]
+      }
+    },
+    "/api/tasks/{id}": {
+      "delete": {
+        "description": "Deletes a task by its ID",
+        "operationId": "deleteTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Task deleted successfully"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Task not found"
+          }
+        },
+        "summary": "Delete task",
+        "tags": ["Task Management"]
+      },
+      "get": {
+        "description": "Retrieves a specific task by its ID",
+        "operationId": "getTaskById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description": "Task found"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Task not found"
+          }
+        },
+        "summary": "Get task by ID",
+        "tags": ["Task Management"]
+      },
+      "put": {
+        "description": "Updates all fields of an existing task",
+        "operationId": "updateTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description": "Task updated successfully"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid input"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Task not found"
+          }
+        },
+        "summary": "Update task",
+        "tags": ["Task Management"]
+      }
+    },
+    "/api/tasks/{id}/status": {
+      "patch": {
+        "description": "Updates only the status of an existing task",
+        "operationId": "updateTaskStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskStatusUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            },
+            "description": "Task status updated successfully"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid status"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Task not found"
+          }
+        },
+        "summary": "Update task status",
+        "tags": ["Task Management"]
+      }
+    },
+    "/api/tasks/{id}/timeline": {
+      "get": {
+        "description": "Retrieves the complete history timeline for a task including status changes and assignments",
+        "operationId": "getTaskTimeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskHistoryResponse"
+                }
+              }
+            },
+            "description": "Timeline retrieved successfully"
+          },
+          "404": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Task not found"
+          }
+        },
+        "summary": "Get task timeline",
+        "tags": ["Task Management"]
+      }
+    },
+    "/get-example-case": {
+      "get": {
+        "operationId": "getExampleCase",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExampleCase"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": ["case-controller"]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CaseworkerResponse": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ExampleCase": {
+        "type": "object",
+        "properties": {
+          "caseNumber": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "TaskHistoryResponse": {
+        "type": "object",
+        "description": "Timeline entry representing a change to a task",
+        "properties": {
+          "changeType": {
+            "type": "string",
+            "description": "Type of change",
+            "enum": ["CREATED", "STATUS_CHANGE", "ASSIGNMENT_CHANGE", "UPDATED"],
+            "example": "STATUS_CHANGE"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the change occurred",
+            "example": "2025-10-16T10:30:00"
+          },
+          "changedBy": {
+            "type": "string",
+            "description": "User or system that made the change",
+            "example": "system"
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description of the change",
+            "example": "Status changed from PENDING to IN_PROGRESS"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the history entry",
+            "example": 1
+          },
+          "newValue": {
+            "type": "string",
+            "description": "New value after the change",
+            "example": "IN_PROGRESS"
+          },
+          "oldValue": {
+            "type": "string",
+            "description": "Previous value before the change",
+            "example": "PENDING"
+          },
+          "taskId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID of the task this history entry belongs to",
+            "example": 1
+          }
+        }
+      },
+      "TaskRequest": {
+        "type": "object",
+        "description": "Request object for creating or updating a task",
+        "properties": {
+          "assignedToId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The ID of the caseworker assigned to this task",
+            "example": 1
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description of the task",
+            "example": "Review all documents for case #12345"
+          },
+          "dueDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The due date and time for the task",
+            "example": "2025-12-31T23:59:59"
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the task",
+            "enum": ["PENDING", "IN_PROGRESS", "COMPLETED"],
+            "example": "PENDING",
+            "pattern": "PENDING|IN_PROGRESS|COMPLETED"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the task",
+            "example": "Review case documents",
+            "minLength": 1
+          }
+        },
+        "required": ["dueDateTime", "status", "title"]
+      },
+      "TaskResponse": {
+        "type": "object",
+        "description": "Response object containing task details",
+        "properties": {
+          "assignedTo": {
+            "$ref": "#/components/schemas/CaseworkerResponse",
+            "description": "The caseworker assigned to this task"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description of the task",
+            "example": "Review all documents for case #12345"
+          },
+          "dueDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The due date and time for the task",
+            "example": "2025-12-31T23:59:59"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier of the task",
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the task",
+            "example": "PENDING"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the task",
+            "example": "Review case documents"
+          }
+        }
+      },
+      "TaskStatusUpdateRequest": {
+        "type": "object",
+        "description": "Request object for updating task status",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "The new status of the task",
+            "enum": ["PENDING", "IN_PROGRESS", "COMPLETED"],
+            "example": "IN_PROGRESS",
+            "pattern": "PENDING|IN_PROGRESS|COMPLETED"
+          }
+        },
+        "required": ["status"]
+      }
+    }
+  }
+}
