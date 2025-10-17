@@ -1,0 +1,28 @@
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% extends "template.njk" %}
+
+<!-- You may want to make further use of these components: https://design-system.service.gov.uk/components/
+but ultimately it is up to you -->
+
+{% block content %}
+  <h1 class="govuk-heading-xl">Welcome to HMCTS Task Management System</h1>
+
+  <p class="govuk-body-l">Manage caseworker tasks efficiently with our task management system.</p>
+
+  <div class="govuk-button-group">
+    {{ govukButton({
+      text: "View all tasks",
+      href: "/tasks"
+    }) }}
+    {{ govukButton({
+      text: "Create new task",
+      href: "/tasks/create",
+      classes: "govuk-button--secondary"
+    }) }}
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+{% endblock %}

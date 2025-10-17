@@ -1,0 +1,17 @@
+{% extends "govuk/template.njk" %}
+
+{% block pageTitle %}{{ pageTitle or "HMCTS Task Management" }}{% endblock %}
+
+{% block head %}
+  {% include "webpack/css.njk" %}
+  <meta name="description" content="Caseworker task management system for HMCTS">
+{% endblock %}
+
+{% block skipLink %}
+  <a href="#main-content" class="govuk-skip-link" data-module="govuk-skip-link">Skip to main content</a>
+{% endblock %}
+
+{% block bodyEnd %}
+  {# Run JavaScript at end of the <body>, to avoid blocking the initial render. #}
+  {% include "webpack/js.njk" %}
+{% endblock %}
