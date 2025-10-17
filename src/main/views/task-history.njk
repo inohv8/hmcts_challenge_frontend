@@ -1,0 +1,112 @@
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% extends "template.njk" %}
+
+{% set pageTitle = "History - " + task.title + " - HMCTS Task Management" %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back to task details",
+    href: "/tasks/" + task.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full" id="main-content" tabindex="-1" role="main">
+
+      <h1 class="govuk-heading-xl">Task history</h1>
+
+      <p class="govuk-body-l">
+        Viewing history for: <strong>{{ task.title }}</strong>
+      </p>
+
+      {% if timeline and timeline.length > 0 %}
+        {% set tableRows = [] %}
+        {% for entry in timeline %}
+          {% set changeTypeDisplay %}
+            {% if entry.changeType == 'CREATED' %}
+              {{ govukTag({ text: "Created", classes: "govuk-tag--green" }) }}
+            {% elif entry.changeType == 'STATUS_CHANGE' %}
+              {{ govukTag({ text: "Status Change", classes: "govuk-tag--blue" }) }}
+            {% elif entry.changeType == 'ASSIGNMENT_CHANGE' %}
+              {{ govukTag({ text: "Assignment", classes: "govuk-tag--purple" }) }}
+            {% elif entry.changeType == 'UPDATED' %}
+              {{ govukTag({ text: "Updated", classes: "govuk-tag--grey" }) }}
+            {% else %}
+              {{ govukTag({ text: entry.changeType, classes: "govuk-tag--grey" }) }}
+            {% endif %}
+          {% endset %}
+
+          {% set changeDetails %}
+            {% if entry.description %}
+              <p class="govuk-body-s govuk-!-margin-bottom-1">{{ entry.description }}</p>
+            {% endif %}
+            {% if entry.oldValue and entry.newValue %}
+              <details class="govuk-details govuk-details--small govuk-!-margin-bottom-0" data-module="govuk-details">
+                <summary class="govuk-details__summary">
+                  <span class="govuk-details__summary-text">View change details</span>
+                </summary>
+                <div class="govuk-details__text">
+                  <strong>From:</strong> {{ entry.oldValue }}<br>
+                  <strong>To:</strong> {{ entry.newValue }}
+                </div>
+              </details>
+            {% endif %}
+          {% endset %}
+
+          {% set tableRows = (tableRows.push([
+            {
+              html: '<time datetime="' + entry.changedAt + '">' + entry.formattedDate + '<br><span class="govuk-hint govuk-!-font-size-14">' + entry.formattedTime + '</span></time>'
+            },
+            {
+              html: changeTypeDisplay
+            },
+            {
+              html: changeDetails if (entry.description or (entry.oldValue and entry.newValue)) else '<span class="govuk-hint">No additional details</span>'
+            },
+            {
+              text: entry.changedBy or 'System'
+            }
+          ]), tableRows) %}
+        {% endfor %}
+
+        {{ govukTable({
+          head: [
+            {
+              text: "Date & Time",
+              classes: "govuk-!-width-one-quarter"
+            },
+            {
+              text: "Change Type",
+              classes: "govuk-!-width-one-sixth"
+            },
+            {
+              text: "Details",
+              classes: "govuk-!-width-one-half"
+            },
+            {
+              text: "Changed By",
+              classes: "govuk-!-width-one-sixth"
+            }
+          ],
+          rows: tableRows,
+          firstCellIsHeader: false
+        }) }}
+
+        <p class="govuk-body govuk-!-margin-top-4">
+          <strong>{{ timeline.length }}</strong> {{ "change" if timeline.length == 1 else "changes" }} recorded
+        </p>
+      {% else %}
+        <p class="govuk-body">No history available for this task.</p>
+      {% endif %}
+
+      <p class="govuk-body govuk-!-margin-top-6">
+        <a href="/tasks/{{ task.id }}" class="govuk-link">Return to task details</a>
+      </p>
+
+    </div>
+  </div>
+{% endblock %}
