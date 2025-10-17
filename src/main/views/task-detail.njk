@@ -1,0 +1,187 @@
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% extends "template.njk" %}
+
+{% set pageTitle = task.title + " - Task Details - HMCTS Task Management" %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back to tasks",
+    href: "/tasks"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column" id="main-content" tabindex="-1" role="main">
+
+      {% if successMessage %}
+        {% set html %}
+          <p class="govuk-notification-banner__heading">
+            {{ successMessage }}
+          </p>
+        {% endset %}
+        {{ govukNotificationBanner({
+          html: html,
+          type: "success"
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-xl">{{ task.title }}</h1>
+
+      {% set statusTag %}
+        {% if task.status == 'COMPLETED' %}
+          {{ govukTag({ text: "Completed", classes: "govuk-tag--green" }) }}
+        {% elif task.status == 'IN_PROGRESS' %}
+          {{ govukTag({ text: "In Progress", classes: "govuk-tag--blue" }) }}
+        {% else %}
+          {{ govukTag({ text: "Pending", classes: "govuk-tag--grey" }) }}
+        {% endif %}
+      {% endset %}
+
+      {{ govukSummaryList({
+        rows: [
+          {
+            key: {
+              text: "ID"
+            },
+            value: {
+              text: task.id
+            }
+          },
+          {
+            key: {
+              text: "Title"
+            },
+            value: {
+              text: task.title
+            }
+          },
+          {
+            key: {
+              text: "Description"
+            },
+            value: {
+              html: task.description or '<span class="govuk-hint">No description provided</span>'
+            }
+          },
+          {
+            key: {
+              text: "Status"
+            },
+            value: {
+              html: statusTag
+            },
+            actions: {
+              items: [
+                {
+                  href: "/tasks/" + task.id + "/status",
+                  text: "Change status",
+                  visuallyHiddenText: "task status"
+                }
+              ]
+            } if task.status != 'COMPLETED'
+          },
+          {
+            key: {
+              text: "Assigned To"
+            },
+            value: {
+              html: (task.assignedTo.fullName or (task.assignedTo.firstName + " " + task.assignedTo.lastName)) if task.assignedTo else '<span class="govuk-hint">Unassigned</span>'
+            },
+            actions: {
+              items: [
+                {
+                  href: "/tasks/" + task.id + "/assign",
+                  text: "Change assignment",
+                  visuallyHiddenText: "task assignment"
+                }
+              ]
+            } if task.status != 'COMPLETED'
+          },
+          {
+            key: {
+              text: "Due Date"
+            },
+            value: {
+              text: task.formattedDueDate
+            }
+          },
+          {
+            key: {
+              text: "Due Time"
+            },
+            value: {
+              text: task.formattedDueTime
+            }
+          }
+        ]
+      }) }}
+
+<form id="form_progress" action="/tasks/{{ task.id }}/status" method="post" style="display: inline;" aria-label="Complete task form">
+            <input type="hidden" name="status" value="COMPLETED">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+          </form>
+           <form id="form_pending" action="/tasks/{{ task.id }}/status" method="post" style="display: inline;" aria-label="Start task form">
+            <input type="hidden" name="status" value="IN_PROGRESS">
+            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+          </form>
+      <div class="govuk-button-group">
+        {% if task.status != 'COMPLETED' %}
+          {{ govukButton({
+            text: "Edit task",
+            href: "/tasks/" + task.id + "/edit",
+            attributes: {
+              "aria-label": "Edit " + task.title
+            }
+          }) }}
+        {% endif %}
+
+        {% if task.status == 'PENDING' %}
+            {{ govukButton({
+              text: "Start task",
+              classes: "govuk-button--secondary",
+              preventDoubleClick: true,
+              attributes: {
+              "type": "submit",
+                "aria-label": "Start " + task.title,
+                "form": "form_pending"
+              }
+            }) }}
+        {% endif %}
+        {% if task.status == 'IN_PROGRESS' %}
+
+            {{ govukButton({
+              text: "Mark as complete",
+              classes: "govuk-button--secondary",
+              preventDoubleClick: true,
+              attributes: {
+                "aria-label": "Mark " + task.title + " as complete",
+                "form": "form_progress"
+              }
+            }) }}
+        {% endif %}
+
+        {{ govukButton({
+          text: "Delete task",
+          classes: "govuk-button--warning",
+          href: "/tasks/" + task.id + "/delete",
+          attributes: {
+            "aria-label": "Delete " + task.title
+          }
+        }) }}
+
+        <a href="/tasks/{{ task.id }}/history" class="govuk-link govuk-link--no-visited-state" aria-label="View history for {{ task.title }}">
+          View task history
+        </a>
+      </div>
+
+    </div>
+  </div>
+{% endblock %}

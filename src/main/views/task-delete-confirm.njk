@@ -1,0 +1,112 @@
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% extends "template.njk" %}
+
+{% set pageTitle = "Delete " + task.title + " - HMCTS Task Management" %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back to task",
+    href: "/tasks/" + task.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds" id="main-content" tabindex="-1" role="main">
+
+      <h1 class="govuk-heading-xl">Delete task: {{ task.title }}</h1>
+
+      {{ govukWarningText({
+        text: "This action cannot be undone. The task will be permanently deleted.",
+        iconFallbackText: "Warning"
+      }) }}
+
+      <h2 class="govuk-heading-m">Confirm deletion of this task</h2>
+
+      {% set statusDisplay %}
+        {% if task.status == 'COMPLETED' %}
+          Completed
+        {% elif task.status == 'IN_PROGRESS' %}
+          In Progress
+        {% elif task.status == 'PENDING' %}
+          Pending
+        {% else %}
+          {{ task.status }}
+        {% endif %}
+      {% endset %}
+
+      {{ govukSummaryList({
+        rows: [
+          {
+            key: {
+              text: "ID"
+            },
+            value: {
+              text: task.id
+            }
+          },
+          {
+            key: {
+              text: "Title"
+            },
+            value: {
+              text: task.title
+            }
+          },
+          {
+            key: {
+              text: "Status"
+            },
+            value: {
+              text: statusDisplay
+            }
+          },
+          {
+            key: {
+              text: "Assigned To"
+            },
+            value: {
+              html: (task.assignedTo.fullName or (task.assignedTo.firstName + " " + task.assignedTo.lastName)) if task.assignedTo else '<span class="govuk-hint">Unassigned</span>'
+            }
+          },
+          {
+            key: {
+              text: "Due Date"
+            },
+            value: {
+              text: task.formattedDueDate
+            }
+          },
+          {
+            key: {
+              text: "Due Time"
+            },
+            value: {
+              text: task.formattedDueTime
+            }
+          }
+        ]
+      }) }}
+
+      <form method="post" aria-label="Delete task confirmation form">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Delete task",
+            classes: "govuk-button--warning",
+            attributes: {
+              "aria-label": "Confirm deletion of " + task.title
+            }
+          }) }}
+          <a class="govuk-link" href="/tasks/{{ task.id }}" aria-label="Cancel deletion and return to {{ task.title }}">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+{% endblock %}

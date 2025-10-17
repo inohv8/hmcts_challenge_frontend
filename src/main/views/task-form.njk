@@ -1,0 +1,258 @@
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/date-input/macro.njk" import govukDateInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% extends "template.njk" %}
+
+{% set pageTitle = (pageTitle or "Create Task") + " - HMCTS Task Management" %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink or "/tasks"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds" id="main-content" tabindex="-1" role="main">
+
+      {% if errors and errors.length > 0 %}
+        {% set errorList = [] %}
+        {% for error in errors %}
+          {% set errorList = (errorList.push({
+            text: error.msg,
+            href: "#" + error.param
+          }), errorList) %}
+        {% endfor %}
+
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: errorList
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-xl">{{ pageTitle or "Create Task" }}</h1>
+
+      <form method="post" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+        {% set titleError = "" %}
+        {% if errors %}
+          {% for error in errors %}
+            {% if error.param == 'title' %}
+              {% set titleError = error.msg %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {{ govukInput({
+          label: {
+            text: "Task title",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "Enter a clear, descriptive title for the task (3-200 characters)"
+          },
+          id: "title",
+          name: "title",
+          value: task.title if task else "",
+          attributes: {
+            maxlength: "200"
+          },
+          errorMessage: {
+            text: titleError
+          } if titleError
+        }) }}
+
+        {% set descriptionError = "" %}
+        {% if errors %}
+          {% for error in errors %}
+            {% if error.param == 'description' %}
+              {% set descriptionError = error.msg %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {{ govukTextarea({
+          label: {
+            text: "Description",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "Provide additional details about the task (optional, maximum 2000 characters)"
+          },
+          id: "description",
+          name: "description",
+          value: task.description if task else "",
+          rows: 5,
+          attributes: {
+            maxlength: "2000"
+          },
+          errorMessage: {
+            text: descriptionError
+          } if descriptionError
+        }) }}
+
+        {% if not isCreating %}
+          {% set statusError = "" %}
+          {% if errors %}
+            {% for error in errors %}
+              {% if error.param == 'status' %}
+                {% set statusError = error.msg %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+
+          {{ govukRadios({
+            idPrefix: "status",
+            name: "status",
+            fieldset: {
+              legend: {
+                text: "Task status",
+                classes: "govuk-fieldset__legend--m"
+              }
+            },
+            items: [
+              {
+                value: "PENDING",
+                text: "Pending",
+                checked: (task and task.status == "PENDING") or (not task or not task.status)
+              },
+              {
+                value: "IN_PROGRESS",
+                text: "In Progress",
+                checked: task and task.status == "IN_PROGRESS"
+              },
+              {
+                value: "COMPLETED",
+                text: "Completed",
+                checked: task and task.status == "COMPLETED"
+              }
+            ],
+            errorMessage: {
+              text: statusError
+            } if statusError
+          }) }}
+        {% else %}
+          <input type="hidden" name="status" value="PENDING">
+        {% endif %}
+
+        {% set dueDateParts = {} %}
+        {% if task and task.dueDateParts %}
+          {% set dueDateParts = task.dueDateParts %}
+        {% endif %}
+
+        {% set dueDateError = "" %}
+        {% if errors %}
+          {% for error in errors %}
+            {% if error.param == 'dueDate' %}
+              {% set dueDateError = error.msg %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {{ govukDateInput({
+          id: "dueDate",
+          namePrefix: "dueDate",
+          fieldset: {
+            legend: {
+              text: "Due date",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: "For example, 27 3 2025"
+          },
+          items: [
+            {
+              name: "day",
+              classes: "govuk-input--width-2",
+              value: dueDateParts.day
+            },
+            {
+              name: "month",
+              classes: "govuk-input--width-2",
+              value: dueDateParts.month
+            },
+            {
+              name: "year",
+              classes: "govuk-input--width-4",
+              value: dueDateParts.year
+            }
+          ],
+          errorMessage: {
+            text: dueDateError
+          } if dueDateError
+        }) }}
+
+        {% set dueTimeError = "" %}
+        {% if errors %}
+          {% for error in errors %}
+            {% if error.param == 'dueTime' %}
+              {% set dueTimeError = error.msg %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {{ govukInput({
+          label: {
+            text: "Due time",
+            classes: "govuk-label--m"
+          },
+          hint: {
+            text: "For example, 14:30 (24-hour format)"
+          },
+          id: "dueTime",
+          name: "dueTime",
+          classes: "govuk-input--width-5",
+          value: task.dueTime if task else "",
+          errorMessage: {
+            text: dueTimeError
+          } if dueTimeError
+        }) }}
+
+        {% if caseworkers and caseworkers.length > 0 %}
+          {% set caseworkerItems = [{
+            value: "",
+            text: "Unassigned",
+            selected: not task or not task.assignedToId
+          }] %}
+          {% for caseworker in caseworkers %}
+            {% set caseworkerItems = (caseworkerItems.push({
+              value: caseworker.id,
+              text: caseworker.fullName or (caseworker.firstName + " " + caseworker.lastName),
+              selected: task and task.assignedToId == caseworker.id
+            }), caseworkerItems) %}
+          {% endfor %}
+
+          {{ govukSelect({
+            id: "assignedToId",
+            name: "assignedToId",
+            label: {
+              text: "Assign to caseworker",
+              classes: "govuk-label--m"
+            },
+            hint: {
+              text: "Select a caseworker to assign this task (optional)"
+            },
+            items: caseworkerItems
+          }) }}
+        {% endif %}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: submitButtonText or "Create task"
+          }) }}
+          <a class="govuk-link" href="{{ cancelLink or '/tasks' }}">Cancel</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+{% endblock %}
