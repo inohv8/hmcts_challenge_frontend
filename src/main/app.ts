@@ -1,6 +1,5 @@
 import * as path from 'path';
 
-
 import * as bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import express from 'express';
@@ -38,8 +37,10 @@ glob
 setupDev(app, developmentMode);
 
 // error handler
-app.use((err: HTTPError, req: express.Request, res: express.Response) => {
-  console.log(err);
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((err: HTTPError, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  // eslint-disable-next-line no-console
+  console.error('Error:', err);
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = env === 'development' ? err : {};

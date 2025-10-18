@@ -21,44 +21,44 @@ This application provides a comprehensive web interface for managing caseworker 
 
 ### Core Technologies
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **Node.js** | ≥18.0.0 | Runtime environment |
-| **TypeScript** | 5.1+ | Type-safe JavaScript |
-| **Express.js** | 4.18+ | Web application framework |
-| **Nunjucks** | 3.2+ | Server-side templating |
+| Technology     | Version | Purpose                   |
+| -------------- | ------- | ------------------------- |
+| **Node.js**    | ≥18.0.0 | Runtime environment       |
+| **TypeScript** | 5.1+    | Type-safe JavaScript      |
+| **Express.js** | 4.18+   | Web application framework |
+| **Nunjucks**   | 3.2+    | Server-side templating    |
 
 ### UI & Styling
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **GOV.UK Frontend** | 4.8.0 | Design system components |
-| **SASS/SCSS** | Latest | Stylesheet preprocessing |
-| **Webpack** | 5.x | Asset bundling |
+| Technology          | Version | Purpose                  |
+| ------------------- | ------- | ------------------------ |
+| **GOV.UK Frontend** | 4.8.0   | Design system components |
+| **SASS/SCSS**       | Latest  | Stylesheet preprocessing |
+| **Webpack**         | 5.x     | Asset bundling           |
 
 ### Testing
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **Jest** | 29+ | Unit testing framework |
-| **Supertest** | Latest | HTTP assertion testing |
-| **CodeceptJS** | 3.5+ | End-to-end testing |
-| **Playwright** | Latest | Browser automation |
+| Technology     | Version | Purpose                |
+| -------------- | ------- | ---------------------- |
+| **Jest**       | 29+     | Unit testing framework |
+| **Supertest**  | Latest  | HTTP assertion testing |
+| **CodeceptJS** | 3.5+    | End-to-end testing     |
+| **Playwright** | Latest  | Browser automation     |
 
 ### Development Tools
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **ESLint** | Latest | Code linting |
-| **Prettier** | Latest | Code formatting |
-| **Stylelint** | Latest | SCSS linting |
-| **Nodemon** | Latest | Development server |
+| Technology    | Version | Purpose            |
+| ------------- | ------- | ------------------ |
+| **ESLint**    | Latest  | Code linting       |
+| **Prettier**  | Latest  | Code formatting    |
+| **Stylelint** | Latest  | SCSS linting       |
+| **Nodemon**   | Latest  | Development server |
 
 ### API Integration
 
-| Technology | Purpose |
-|------------|---------|
-| **Axios** | HTTP client for API requests |
+| Technology            | Purpose                                         |
+| --------------------- | ----------------------------------------------- |
+| **Axios**             | HTTP client for API requests                    |
 | **OpenAPI Generator** | Auto-generated TypeScript SDK from OpenAPI spec |
 
 ## Project Structure
@@ -121,21 +121,24 @@ hmcts-dev-test-frontend/
 ### Installation
 
 1. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 2. **Generate Api SDK**
+
    ```bash
    npm run generate-api-sdk
    ```
 
-4. **Start the development server**
+3. **Start the development server**
+
    ```bash
    npm run start:dev
    ```
 
-5. **Access the application**
+4. **Access the application**
    - Development: `https://localhost:3100` (with self-signed SSL)
 
 ## Testing
@@ -144,12 +147,12 @@ hmcts-dev-test-frontend/
 
 Current test coverage: **100% on application code** (src/main)
 
-| Category | Coverage |
-|----------|----------|
-| Statements | 100% |
-| Branches | 100% |
-| Functions | 100% |
-| Lines | 100% |
+| Category   | Coverage |
+| ---------- | -------- |
+| Statements | 100%     |
+| Branches   | 100%     |
+| Functions  | 100%     |
+| Lines      | 100%     |
 
 ### Running Tests
 
@@ -162,16 +165,6 @@ npm run test:coverage
 
 # Run route integration tests
 npm run test:routes
-
-# Run functional/E2E tests
-npm run test:functional
-
-# Run accessibility tests
-npm run test:a11y
-
-# Run smoke tests
-yarn test:smoke
-npm run test:smoke
 ```
 
 ### Test Structure
@@ -200,7 +193,7 @@ This generates TypeScript interfaces and API client classes in `./sdk/api-sdk`.
 2. **Write tests** in `src/test/unit/` or `src/test/routes/`
 3. **Run tests** to ensure changes work correctly
 4. **Lint code** with `npm run lint:fix`
-6. **Test in browser** with `npm run start:dev`
+5. **Test in browser** with `npm run start:dev`
 
 ### Code Quality
 
@@ -256,20 +249,23 @@ All UI components follow the [GOV.UK Design System](https://design-system.servic
 ### Common Issues
 
 **Port already in use:**
+
 ```bash
 # Change port in config/dev.json or kill the process
 lsof -ti:3100 | xargs kill -9
 ```
 
 **Webpack build fails:**
+
 ```bash
 # Clear node_modules and reinstall
-rm -rf node_modules yarn.lock
-yarn install
-yarn webpack
+rm -rf node_modules package-lock.json
+npm install
+npm run build
 ```
 
 **SSL certificate errors:**
+
 ```bash
 # Regenerate SSL certificates for development
 ./bin/generate-ssl-options.sh
@@ -281,10 +277,10 @@ yarn webpack
 
 ```bash
 # Build for production
-yarn build:prod
+npm run build:prod
 
 # Start production server
-NODE_ENV=production yarn start
+NODE_ENV=production npm start
 ```
 
 ### Environment Variables
@@ -307,6 +303,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Support
 
 For issues and questions:
+
 - Open an issue on GitHub
 - Contact the development team
 
